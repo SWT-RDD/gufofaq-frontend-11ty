@@ -14,7 +14,11 @@ permalink: 3-1-6_previewExcel_compare.html
      ui/breadcrumb 的 item 支援 class／i18nKey，故這兩個專屬 class 由 breadcrumbItems 帶進去，
      不手寫第二份麵包屑（§1-2：元件只有一份正本）。
      示範資料「客服問答知識庫 / 商品清單.xlsx」畫的是載入完成那一態，兩個名字都對得回 3-1-3
-     的檔案列（§6 跨頁自洽）。 #}
+     的檔案列（§6 跨頁自洽）。
+     **從 QA 集點進來時，麵包屑接回 QA 集**：這個檔屬於 QA 集時，第二層起換成 3-3-1 那一組——
+     資料配置（不連）／「QA 集管理」連 3-3／QA 集名稱連 3-3-1（照樣帶 `.folder-name-link`）／檔名。
+     留著「資料集列表」的話，使用者按上一層會到一張找不到這個 QA 集的清單。其餘版面兩種來源相同，
+     故不另切一份稿。 #}
 {% set breadcrumbItems = [
   { label: "首頁", href: "2-1_qaRecord.html", i18nKey: "nav.home" },
   { label: "資料集列表", href: "3-1-1_datasetList.html", i18nKey: "nav.datasetList" },

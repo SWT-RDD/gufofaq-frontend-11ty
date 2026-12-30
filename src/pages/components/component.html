@@ -57,6 +57,7 @@ bodyClass: guideline-page
             <li><a class="aside-link" href="#errorPageSection">整頁錯誤狀態</a></li>
             <li><a class="aside-link" href="#widgetShellSection">嵌入式小工具外殼</a></li>
             <li><a class="aside-link" href="#policyEngineSection">合規判斷引擎</a></li>
+            <li><a class="aside-link" href="#qaEntriesSection">問答清單</a></li>
         </ul>
     </aside>
     <div class="main-container">
@@ -672,10 +673,10 @@ bodyClass: guideline-page
                     <button type="button" class="button button-dark" data-open-modal="qaImportModal">開啟 QA 匯入 modal</button>
                     <button type="button" class="button button-dark" data-open-modal="caseFromLogModal">開啟從問答紀錄建案例 modal</button>
                     <button type="button" class="button button-dark" data-open-modal="untaggedFilesModal">開啟未標註文件modal</button>
-                    <button type="button" class="button button-dark" data-open-modal="qaEntriesModal">開啟查看問答modal</button>
                     <button type="button" class="button button-dark" data-open-modal="demoHelpModal">開啟說明視窗modal</button>
                     <button type="button" class="button button-dark" data-open-modal="demoHelpModalLimitsUnavailable">開啟說明視窗modal（數字讀不到）</button>
                     <button type="button" class="button button-dark" data-open-modal="switchProfileModal">開啟切換設置確認modal</button>
+                    <button type="button" class="button button-dark" data-open-modal="deleteApiQaFileModal">開啟刪除 API 匯入檔確認modal</button>
                 </div>
                 <div class="caption description mt-16">
                     <ul>
@@ -1760,6 +1761,30 @@ bodyClass: guideline-page
             {% include "components/help-modal/help-modal.html" %}
         </section>
 
+        <section id="qaEntriesSection">
+            <h2 class="section-title" id="qaEntriesSectionTitle"><span>28</span><span>問答清單</span></h2>
+            <div class="caption">
+                <ul>
+                    <li>components/qa-entries-list：3-3-1「問答內容」那一區。這裡演 3-3-1 的示範演不到的兩態。<strong>由 API 管理</strong>：「匯入問答」停用，下面寫出原因</li>
+                    <li><strong>有一份匯入檔讀不出內容</strong>：清單上方逐檔說出是哪一份、為什麼，其餘檔照樣列</li>
+                    <li>刪除 API 上傳的那一份檔時，確認窗多一行「下一次上傳時會再出現」，見 Modal 一節的「開啟刪除 API 匯入檔確認modal」</li>
+                </ul>
+            </div>
+            {# 讀不到的那一份就是 3-3-1 匯入檔案表的 34 號檔（32 筆），所以 total 只剩另一份的 480（問答則數）。
+                 原因那句是執行期由後端依語系產生的資料，它自己指名了檔名。
+                 §2：頁碼列參數是頁面全域，前面用過，要重設。 #}
+            {% set qaSetManagedByApi = true %}
+            {% set qaEntriesUnreadable = [
+                { fileId: 34, filename: "客服問答集_補充.xlsx", detail: "檔案「客服問答集_補充.xlsx」的正規化來源檔已不在暫存區，列不出其中的問答。請重新匯入這份資料。" }
+            ] %}
+            {% set total = 480 %}
+            {% set perPage = 10 %}
+            {% set currentPage = 1 %}
+            {% set paginationOwnerId = "qaEntriesSectionTitle" %}
+            {% include "components/qa-entries-list/qa-entries-list.html" %}
+            {% set paginationOwnerId = "" %}
+        </section>
+
         {# 不掛 `.footer`（那是 `components/footer` 的私有 class，§4 不外借）：showcase 的頁尾樣式
              住在 `_guideline.scss` 的 `footer` 鏡像規則裡，含它自己的襯底。 #}
         <footer>
@@ -1954,6 +1979,32 @@ bodyClass: guideline-page
 {% set deleteToastKey = "" %}
 {% set deleteToastType = "" %}
 {% include "components/delete-modal/delete-modal.html" %}
+{# 3-3-1 刪除單一匯入檔、而那一份是 API 上傳的：多一行「下一次上傳時會再出現」。3-3-1 的示範不是由
+     API 管理的 QA 集，這一態只有這裡看得見。每一顆參數都重設一次（§2），前三行文案與 3-3-1 逐字相同。 #}
+{% set deleteModalId = "deleteApiQaFileModal" %}
+{% set deleteTitleKey = "action.delete" %}
+{% set deleteTitleZh = "刪除" %}
+{% set deleteMessageKey = "common.confirmDelete" %}
+{% set deleteMessageZh = "確定要刪除" %}
+{% set deleteTargetId = "" %}
+{% set deleteTargetName = "客服問答集.xlsx" %}
+{% set deleteHideTarget = false %}
+{% set deleteNoteKey = "qaSet.deleteFileNote" %}
+{% set deleteNoteZh = "這份檔裡的問答（共 " %}
+{% set deleteNoteCountId = "deleteApiQaFileCount" %}
+{% set deleteNoteCount = "480" %}
+{% set deleteNoteSuffixKey = "qaSet.deleteFileNoteSuffix" %}
+{% set deleteNoteSuffixZh = " 筆）會一起刪除，之後 QA 直答不會再用到它們。無法復原，只能重新匯入同一份檔。" %}
+{% set deleteNoteExtraKey = "qaSet.deleteApiFileNote" %}
+{% set deleteNoteExtraZh = "這份檔由 API 上傳：下一次上傳時，這些問答會再出現。要真的移除，請改來源資料或停止上傳。" %}
+{% set deleteConfirmBinding = true %}
+{% set deleteConfirmClass = "confirm-delete-btn" %}
+{% set deletePlatformRole = "" %}
+{% set deleteCapability = "data:write" %}
+{% set deleteToast = "已刪除|權限不足，無法刪除——請找貴租戶的管理者開通|這個資料集不在你可以寫入的群組裡，請找管理員把你加進該群組|刪除失敗，請稍後再試|此功能尚未對貴租戶開通，請聯絡平台管理員" %}
+{% set deleteToastKey = "toast.deleteQaFile" %}
+{% set deleteToastType = "success|warning|warning|error|warning" %}
+{% include "components/delete-modal/delete-modal.html" %}
 {% include "components/share-manage-modal/share-manage-modal.html" %}
 {% include "components/manage-members-modal/manage-members-modal.html" %}
 {# 前台分享窗的本體：在使用頁上它由 components/faq-chatroom include（那顆分享鈕住在那裡），
@@ -2005,19 +2056,6 @@ bodyClass: guideline-page
 {% set perPage = 10 %}
 {% set currentPage = 1 %}
 {% include "components/untagged-files-modal/untagged-files-modal.html" %}
-{# 查看問答燈箱：生產頁 3-3 演「每一份匯入檔都讀得到」，**讀不到的那一態只有這裡看得見**
-   （示範資料演不到的態，元件庫頁是它唯一的可見處）。清單沿用元件內建示範（客服問答集的第一頁），
-   讀不到的那一份是同一個 QA 集的另一份匯入檔；原因那句是執行期由後端依語系產生的資料（它自己指名了檔名）。
-   頁碼列三參數由使用頁提供（同 pager-row）；本頁在此之前已用過 pagination，故要重設。
-   512 與 3-3 清單第一列「客服問答集」的資料筆數相同（§6 自洽）。 #}
-{% set qaEntriesUnreadable = [
-    { fileId: 34, filename: "客服問答集_補充.xlsx", detail: "檔案「客服問答集_補充.xlsx」的正規化來源檔已不在暫存區，列不出其中的問答。請重新匯入這份資料。" }
-] %}
-{% set total = 512 %}
-{% set perPage = 10 %}
-{% set currentPage = 1 %}
-{% set paginationOwnerId = "" %}
-{% include "components/qa-entries-modal/qa-entries-modal.html" %}
 
 {# `likeModal` 的 **AB 那一份**（2-2-3）三條路都走不到：那一頁的讚/倒讚只掛 `.js-vote`（條件開窗，
      合規），而全站唯一綁 `.js-vote` 的 `faq-chatroom.js` 把範圍收在 `.faq-chatroom` 之內、2-2-3 沒有

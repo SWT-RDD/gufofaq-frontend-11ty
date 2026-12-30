@@ -10,7 +10,7 @@ export const PAGES = readdirSync("dist").filter((f) => f.endsWith(".html")).sort
 
 // 空轉守門：dist 沒 build、cwd 跑錯、副檔名改掉，都會讓整個 e2e 在零樣本下集體變綠。
 // 門檻是實測值；真的刪頁才把它調下來，那是一次有意識的決定。
-if (PAGES.length < 46)
+if (PAGES.length < 47)
     throw new Error(`dist 只掃到 ${PAGES.length} 個 html —— 請先 npm run build，否則整個 e2e 在空轉`);
 
 // 英文字典讀**被服務的那一份**（dist），不是 src：e2e 驗的是使用者拿到的東西。

@@ -1,0 +1,145 @@
+---
+layout: layouts/page-shell/page-shell.html
+title: GufoFAQ::QA 集內容
+titleKey: catalog.linkQaSetDetail
+pageHeading: QA 集內容
+permalink: 3-3-1_qaSetDetail.html
+---
+{# **時間錨點**：站台的「現在」是 **2026-07-14**（§6「全站只有一個現在」；那個值由
+     `components/iso-review-wizard` 名單上「查詢時間 2026-07-14 09:00 UTC」那一格釘死）。
+     這一頁的時間只有匯入檔的建立時間，兩筆都早於它，而且對得回 3-3「客服問答集」那一列：
+     最早一份晚於它的建立時間 2025/11/05 09:12，最晚一份就是它的最後更新時間 2026/06/20 14:30。#}
+{# QA 集內容：一個 QA 集自己的一頁，從 3-3 清單點名稱進來。裡面有什麼（問答內容）、從哪幾份檔來
+     （匯入檔案），以及改名、匯入、刪除單一匯入檔。
+     **為什麼不與 3-1-3 資料集預覽共用一頁**：QA 集與資料集是同一種東西，但這兩頁要回答的不同——
+     那一頁問的是「有哪些檔」，這一頁問的是「有哪些問答」；而且那一頁的「新增檔案」走一般匯入，
+     QA 集只收「匯入問答」這一條路。
+     **3-1-3 有、這一頁不畫的**：
+       · 任務描述／任務對應提示詞：它們用來挑選一般檢索要查哪個資料集，QA 集不在那個範圍裡
+         （參不參與直答在「對話設定 ▸ QA 直答」選），放上來就是兩格填了沒有作用的欄位。
+       · 切塊設定：它只影響之後匯入的長答案，而新增 QA 集時就沒有這一組欄位；兩處要一致。
+       · 勾選與批次刪除：匯入檔通常只有一兩份，逐列刪就夠；一次勾掉全部等於清空整個 QA 集。
+       · 檔案總大小：問答的多寡看筆數，逐檔大小已經在表上。
+     示範＝3-3 第一列「客服問答集」（id 2、管理群組、512 筆），兩頁指的必須是同一個 QA 集（§6）。 #}
+{% set breadcrumbItems = [
+  { label: "首頁", href: "2-1_qaRecord.html", i18nKey: "nav.home" },
+  { label: "資料配置", href: "", i18nKey: "nav.dataConfig" },
+  { label: "QA 集管理", href: "3-3_qaSetManagement.html", i18nKey: "nav.qaSetMgmt" },
+  { label: "客服問答集" }
+] %}
+<div class="flex-row column gap-16">
+    {% include "ui/breadcrumb/breadcrumb.html" %}
+    {# QA 集名稱：editable-block 樣式一（單行 text），與 3-1-3 的資料集名稱同一個動作 ⇒ 結果集合與
+         段序逐段相同（success → capability → 資源層 scope → 空白 → 重名 → 失敗 → 末位保留段，
+         理由見該頁）；只有名詞換成 QA 集。重名那一段沿用 3-3 新增鈕的同一句。 #}
+    {% set editType = "text" %}
+    {% set editId = "editQaSetName" %}
+    {% set editLabel = "QA 集名稱" %}
+    {% set editLabelKey = "qaSet.qaSetName" %}
+    {% set editValue = "客服問答集" %}
+    {% set editCapability = "data:write" %}
+    {% set editSaveToast = "QA 集名稱已更新|權限不足，無法儲存——請找貴租戶的管理者開通|這個資料集不在你可以寫入的群組裡，請找管理員把你加進該群組|QA 集名稱不可為空|QA 集名稱已存在|儲存失敗，請稍後再試|此功能尚未對貴租戶開通，請聯絡平台管理員" %}
+    {% set editSaveToastKey = "toast.saveQaSetName" %}
+    {% set editSaveToastType = "success|warning|warning|warning|warning|error|warning" %}
+    {% include "components/editable-block/editable-block.html" %}
+    {# 所屬群組（唯讀）：寫入權限的單位。讀不到群組名稱時畫「—」，整行照樣在。
+         分隔符走 common.labelSep（理由見 3-1-3）。 #}
+    <p class="text-gray m-0"><span data-i18n="dataset.group">所屬群組</span><span data-i18n="common.labelSep">：</span>管理群組</p>
+</div>
+
+{# 問答內容（標題列與「匯入問答」都在元件裡）。示範的這個 QA 集是從畫面匯入的，不是由 API 管理；
+     由 API 管理的那一態在元件庫頁「問答清單」一節。 #}
+{% set qaSetManagedByApi = false %}
+<div class="block my-16">
+    {# total ＝符合關鍵字的問答則數，正本是 3-3「客服問答集」的資料筆數 512（示範沒有送關鍵字），
+         也等於下面兩份匯入檔筆數的加總 480 ＋ 32。每頁 20 筆與站上其他清單頁一致。 #}
+    {% set total = 512 %}
+    {% set perPage = 20 %}
+    {% set currentPage = 1 %}
+    {% include "components/qa-entries-list/qa-entries-list.html" %}
+</div>
+
+{# 匯入檔案：**一次匯入＝一份檔**。列序＝最後匯入的排最前面（同 3-1-3 的檔案表）。
+     id 用匯入檔識別碼，與問答清單「來源檔」那一欄是同一批（31／34）。
+     不分頁：一個 QA 集的匯入檔通常一兩份，整份列出來。
+   `count` 可為空：取不到筆數時那一格畫「—」（同 3-1-3；這一頁的示範演不到，那邊的 1003 有演）。 #}
+{% set qaFileRows = [
+    { id: "34", name: "客服問答集_補充.xlsx", createdAt: "2026/06/20 14:30", sizeMB: "0.02", count: "32" },
+    { id: "31", name: "客服問答集.xlsx", createdAt: "2025/11/05 09:20", sizeMB: "0.21", count: "480" }
+] %}
+<div class="block flex-row column gap-16">
+    <div class="text-md text-bold" data-i18n="qaSet.filesTitle">匯入檔案</div>
+    {# 「匯入問答」不會取代舊檔：不說的話，使用者匯入新版之後會以為舊版自己不見了，
+         而同一題其實已經有兩份答案。寫在刪除鈕所在的這一區，因為換版的最後一步就在這裡做。
+         由 API 管理的 QA 集不畫這一句：那裡不能匯入，該刪舊檔這件事已經寫在「匯入問答」下面的原因裡。 #}
+    {% if not qaSetManagedByApi %}<p class="text-gray" data-i18n="qaSet.filesHint">每次「匯入問答」都會多一份檔，不會取代舊的。要換成新版，請先匯入新檔、確認問答都在，再刪除舊檔；兩份都留著的話，同一題會重複出現。</p>{% endif %}
+    <div class="table-container scrollTable" tabindex="0">
+        <table class="default-table">
+            <colgroup>
+                <col style="min-width:320px;">
+                <col style="width:180px; min-width:180px;">
+                <col style="width:140px; min-width:140px;">
+                <col style="width:140px; min-width:140px;">
+                <col style="width:100px; min-width:100px;">
+            </colgroup>
+            <thead>
+                <tr>
+                    <th data-i18n="dataset.fileName">檔案名稱</th>
+                    <th data-i18n="common.createdAt">建立時間</th>
+                    <th class="text-center" data-i18n="common.fileSize">檔案大小</th>
+                    <th class="text-center" data-i18n="dataset.rowCount">資料筆數</th>
+                    <th data-i18n="common.functions">功能</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for file in qaFileRows %}
+                <tr>
+                    {# 檔名連到 3-1-6 比對預覽（QA 集的匯入檔一律是試算表）；那一頁在這條路上的麵包屑
+                         要接回 QA 集，寫法見該頁檔頭。 #}
+                    <td><a href="3-1-6_previewExcel_compare.html?sn={{ file.id }}" id="qaFileRowName-{{ file.id }}" title="{{ file.name }}" class="link-file" data-filesn="{{ file.id }}">{{ file.name }}</a></td>
+                    <td>{{ file.createdAt }}</td>
+                    <td class="text-center">{{ file.sizeMB }} MB</td>
+                    <td class="text-center">{% if file.count %}{{ file.count }} <span data-i18n="common.recordsUnit">筆</span>{% else %}—{% endif %}</td>
+                    <td>
+                        {# 兩顆列動作與 3-1-3 檔案表同一組業務掛點、同一批列鍵；下載那顆的五段也與那邊相同。 #}
+                        <div class="btn-group">
+                            <button type="button" id="qaFileDelete-{{ file.id }}" aria-labelledby="qaFileRowName-{{ file.id }} qaFileDelete-{{ file.id }}" class="button-icon no-bg size-sm delete delete-single-btn" data-filesn="{{ file.id }}" data-filename="{{ file.name }}" title="刪除" data-i18n-title="action.delete">
+                                <span class="sr-only" data-i18n="action.delete">刪除</span>
+                            </button>
+                            <button data-capability="data:read" type="button" id="qaFileDownload-{{ file.id }}" aria-labelledby="qaFileRowName-{{ file.id }} qaFileDownload-{{ file.id }}" class="button-icon no-bg size-sm download download-file-btn" data-filesn="{{ file.id }}" data-filename="{{ file.name }}" data-toast="下載已開始|權限不足，無法下載——請找貴租戶的管理者開通|此來源無法下載|下載失敗，請稍後再試|此功能尚未對貴租戶開通，請聯絡平台管理員" data-i18n-data-toast="toast.downloadFile" data-toast-type="success|warning|warning|error|warning" title="下載" data-i18n-title="action.download">
+                                <span class="sr-only" data-i18n="action.download">下載</span>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-gray" data-i18n="qaSet.noFiles">這個 QA 集還沒有匯入過任何檔案。</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% include "components/qa-import-modal/qa-import-modal.html" %}
+
+{# 刪除單一匯入檔：逐列條件開窗（先選定哪一份），確認鈕交給業務 js（`.confirm-delete-btn`，刪成功才關窗）。
+   **後果那一句要指名「問答一起刪」**：一個 QA 集很可能只有一份檔，刪它就等於清空整個 QA 集，
+     而「確定要刪除 X.xlsx」讀起來只像拿掉一個附件。題數取自這一列的「資料筆數」，開窗時與檔名
+     一起填入。
+   **目標是 API 上傳的那一份時，多一行「下次上傳會再出現」**（delete-modal 的 `deleteNoteExtra*`）：
+     逐檔判斷，不看整個 QA 集——由 API 管理的 QA 集裡，從畫面匯入的舊檔刪了就是刪了。長相在元件庫頁。
+   **結果五段，比 3-1-3 的刪檔少兩段，少的兩段在這裡都不可能發生**：「沒有留下擷取管道記錄」只發生在
+     走一般檔案上傳的檔（QA 集的檔一律走試算表匯入）；「請先勾選」要有批次勾選才撞得到。 #}
+{% set deleteTargetId = "deleteQaFileName" %}
+{% set deleteNoteKey = "qaSet.deleteFileNote" %}
+{% set deleteNoteZh = "這份檔裡的問答（共 " %}
+{% set deleteNoteCountId = "deleteQaFileCount" %}
+{% set deleteNoteSuffixKey = "qaSet.deleteFileNoteSuffix" %}
+{% set deleteNoteSuffixZh = " 筆）會一起刪除，之後 QA 直答不會再用到它們。無法復原，只能重新匯入同一份檔。" %}
+{% set deleteConfirmBinding = true %}
+{% set deleteConfirmClass = "confirm-delete-btn" %}
+{% set deleteCapability = "data:write" %}
+{% set deleteToast = "已刪除|權限不足，無法刪除——請找貴租戶的管理者開通|這個資料集不在你可以寫入的群組裡，請找管理員把你加進該群組|刪除失敗，請稍後再試|此功能尚未對貴租戶開通，請聯絡平台管理員" %}
+{% set deleteToastKey = "toast.deleteQaFile" %}
+{% set deleteToastType = "success|warning|warning|error|warning" %}
+{% include "components/delete-modal/delete-modal.html" %}
