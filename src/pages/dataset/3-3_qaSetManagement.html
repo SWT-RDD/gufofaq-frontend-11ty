@@ -38,9 +38,12 @@ permalink: 3-3_qaSetManagement.html
      ⚠️ 它與 3-1-1 的資料集表**刻意不同**：那一張照「最後更新時間降冪」（最近動過的排最前），
      因為那一頁的使用情境是「我剛剛改了什麼」；這一張是目錄型清單，穩定的建立順序才找得到東西。
      兩張表的排法不同不是漏，是兩種用途——但每一張都要說得出自己是哪一種。 #}
+{# `managedByApi`＝這個 QA 集由 API 管理：內容由外部整份上傳，畫面再匯入一份會讓同一題變兩筆，所以那一列
+     的「匯入問答」停用、鈕下面寫出原因（與 3-3-1 同一個判斷、同一種處置；完整說明在那一頁）。
+     刪除照常可按。示範取「產品 FAQ」那一列。 #}
 {% set qaSets = [
   { id: 2, name: "客服問答集", group: "管理群組", count: "512", createdAt: "2025/11/05 09:12", updatedAt: "2026/06/20 14:30" },
-  { id: 5, name: "產品 FAQ", group: "業務群組", count: "128", createdAt: "2026/01/12 10:48", updatedAt: "2026/06/28 16:05" },
+  { id: 5, name: "產品 FAQ", group: "業務群組", count: "128", createdAt: "2026/01/12 10:48", updatedAt: "2026/06/28 16:05", managedByApi: true },
   { id: 7, name: "檢疫問答集", group: "業務群組", count: "96", createdAt: "2026/02/03 15:26", updatedAt: "2026/07/02 10:41" }
 ] %}
 
@@ -106,8 +109,9 @@ permalink: 3-3_qaSetManagement.html
 {% set helpModalLimitRows = [] %}
 {% include "components/help-modal/help-modal.html" %}
 
-{# QA 集清單：名稱／所屬群組／資料筆數／建立時間／最後更新／操作（查看問答、匯入問答、刪除）。
-     查看問答＝條件開窗（先選定看哪一個 QA 集）故 hook class js-view-qa-entries、不掛 data-open-modal（§5）；
+{# QA 集清單：名稱／所屬群組／資料筆數／建立時間／最後更新／操作（匯入問答、刪除）。
+     名稱是連結，點進去是這個 QA 集自己的一頁（3-3-1：問答內容、匯入檔案、改名）——與 3-1-1 的
+     資料集名稱同一種用法；
      匯入問答＝條件開窗（先選定匯入到哪個 QA 集）故 hook class js-qa-import、不掛 data-open-modal（§5）；
      刪除同理 js-delete-qa-set（確認鈕由業務 js 綁定，名稱填入 #deleteQaSetName）。
      示範資料見上方 `qaSets`（筆數不在這裡寫死，§3-2）。 #}
@@ -129,7 +133,7 @@ permalink: 3-3_qaSetManagement.html
                 <col style="width:120px; min-width:120px;">
                 <col style="width:170px; min-width:170px;">
                 <col style="width:170px; min-width:170px;">
-                <col style="width:300px; min-width:300px;">
+                <col style="width:240px; min-width:240px;">
             </colgroup>
             <thead>
                 <tr>
@@ -145,23 +149,17 @@ permalink: 3-3_qaSetManagement.html
                 {% for qa in qaSets %}
                 <tr data-qa-set-id="{{ qa.id }}">
                     {# 逐列辨識欄（§4）：兩顆列動作鈕的可及名稱都指到它。 #}
-                    <td id="qaSetRowName-{{ qa.id }}">{{ qa.name }}</td>
+                    <td><a href="3-3-1_qaSetDetail.html?sn={{ qa.id }}" id="qaSetRowName-{{ qa.id }}" title="{{ qa.name }}" class="link-file">{{ qa.name }}</a></td>
                     <td>{{ qa.group }}</td>
                     <td class="text-center">{{ qa.count }} <span data-i18n="common.recordsUnit">筆</span></td>
                     <td>{{ qa.createdAt }}</td>
                     <td>{{ qa.updatedAt }}</td>
                     <td>
                         <div class="btn-group">
-                            {# 查看問答的 toast 與 5-10「查看未標註」那一顆同構（開窗就是一次查詢）：查詢中／
-                                 權限不足／查詢成功／載入失敗／租戶未開通，子句逐字沿用那一顆（同繁中同英譯，§4-2）。
-                                 燈箱裡的「查詢」鈕是同一件事（換關鍵字重查），演同一組；翻頁是分頁器、不演。
-                                 兩種 403 分兩段（§4）：缺 `data:read` 的收件人是貴租戶的管理者，整個租戶沒開通
-                                 資料功能的收件人是平台管理員——後者**連租戶管理者也擋**，折成一句等於叫人去找一個
-                                 改不動這件事的人；它照全站慣例追加在末位。 #}
-                            <button data-capability="data:read" type="button" id="qaSetView-{{ qa.id }}" aria-labelledby="qaSetRowName-{{ qa.id }} qaSetView-{{ qa.id }}" class="button button-border button-sm js-view-qa-entries" data-toast="正在查詢資料…|權限不足，無法查看——請找貴租戶的管理者開通|查詢成功|載入資料失敗，請重新整理頁面|此功能尚未對貴租戶開通，請聯絡平台管理員" data-i18n-data-toast="toast.viewQaEntries" data-toast-type="info|warning|success|error|warning" data-i18n="qaSet.viewEntries">查看問答</button>
-                            <button type="button" id="qaSetImport-{{ qa.id }}" aria-labelledby="qaSetRowName-{{ qa.id }} qaSetImport-{{ qa.id }}" class="button button-border button-sm js-qa-import" data-i18n="qaSet.importQa">匯入問答</button>
+                            <button type="button" id="qaSetImport-{{ qa.id }}" aria-labelledby="qaSetRowName-{{ qa.id }} qaSetImport-{{ qa.id }}" class="button button-border button-sm js-qa-import"{% if qa.managedByApi %} disabled aria-describedby="qaSetManaged-{{ qa.id }}"{% endif %} data-i18n="qaSet.importQa">匯入問答</button>
                             <button type="button" id="qaSetDelete-{{ qa.id }}" aria-labelledby="qaSetRowName-{{ qa.id }} qaSetDelete-{{ qa.id }}" class="button button-red button-sm js-delete-qa-set" data-i18n="action.delete">刪除</button>
                         </div>
+                        {% if qa.managedByApi %}<p class="text-gray m-0 mt-4" id="qaSetManaged-{{ qa.id }}" data-i18n="qaSet.managedByApiShort">由 API 管理，不能從畫面匯入</p>{% endif %}
                     </td>
                 </tr>
                 {% else %}
@@ -177,18 +175,10 @@ permalink: 3-3_qaSetManagement.html
 {% set helpModalTitleKey = "help.qaSet.qaSetList.title" %}
 {% set helpModalTitle = "QA 集清單說明" %}
 {% set helpModalWhatKey = "help.qaSet.qaSetList.what" %}
-{% set helpModalWhat = "這一區列出目前所有 QA 集，可以查看裡面的問答、匯入問答或刪除。刪除一個 QA 集時，系統會同時把它從所有引用到它的對話設定裡拿掉，不留下指向已刪除 QA 集的殘留設定；如果某套對話設定本身另有一欄不合法，這次刪除會被擋下並提示去對話設定頁修正，而不是含混地說「刪除失敗」。" %}
+{% set helpModalWhat = "這一區列出目前所有 QA 集，點名稱可以進去查看裡面的問答、改名與管理匯入檔；也可以在這裡直接匯入問答或刪除。刪除一個 QA 集時，系統會同時把它從所有引用到它的對話設定裡拿掉，不留下指向已刪除 QA 集的殘留設定；如果某套對話設定本身另有一欄不合法，這次刪除會被擋下並提示去對話設定頁修正，而不是含混地說「刪除失敗」。" %}
 {% set helpModalStateItems = [] %}
 {% set helpModalLimitRows = [] %}
 {% include "components/help-modal/help-modal.html" %}
-
-{# 查看問答燈箱（qa-entries-modal）：由 .js-view-qa-entries 業務條件開窗（不掛 data-open-modal，見 §5 註）。
-   頁碼列三參數由使用頁提供（同 pager-row）；512 ＝清單第一列「客服問答集」的資料筆數，
-   燈箱標題演的就是那一個 QA 集（§6 自洽）。 #}
-{% set total = 512 %}
-{% set perPage = 10 %}
-{% set currentPage = 1 %}
-{% include "components/qa-entries-modal/qa-entries-modal.html" %}
 
 {# 匯入問答 modal（qa-import-modal）：由 .js-qa-import 業務條件開窗（不掛 data-open-modal，見 §5 註）。 #}
 {% include "components/qa-import-modal/qa-import-modal.html" %}

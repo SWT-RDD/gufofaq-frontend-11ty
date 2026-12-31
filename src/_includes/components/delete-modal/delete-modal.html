@@ -31,6 +31,15 @@
                              不給，全站最不可逆的一批動作就會在確認窗上一個字都不說它會帶走什麼。
                              這一格是**選填**：講不出具體後果的（例如送出前的本地移除）就不給，
                              不要為了填滿而寫一句空話。
+     deleteNoteCountId / deleteNoteSuffixKey / deleteNoteSuffixZh
+                          —— 選填，後果那一句中間要報**幾筆**時用：`deleteNote*` 變成數字前面那一段，
+                             數字是一顆獨立的 `<span>`（id 契約，由業務 js 與項目名同時填入），
+                             後面接 `deleteNoteSuffix*`。翻譯字串不內嵌會變的數字（§4-2），所以是三段
+                             不是一句。三個一起給；取不到筆數時填「—」。
+     deleteNoteCount      —— 沒有業務 js 填值時（元件庫頁）先寫進那顆數字 `<span>` 的靜態示範值，同 `deleteTargetName`
+     deleteNoteExtraKey / deleteNoteExtraZh
+                          —— 選填，後果底下再補一行：**刪了也不會真的消失**這一類、只對某些目標成立的話
+                             （3-3-1 刪的是 API 上傳的那一份時）。不併進上一句：上一句對每個目標都成立。
      deleteHideTarget     —— true＝內文完全不接項目名稱。給「目標只有一個、講不出是哪一個」的動作用
                              （5-9 的 API 金鑰是每租戶一把，重新產生就是直接把舊的那一把覆寫掉，
                              沒有「哪一把」可指），且那種頁的內文本身就是完整句子——接上去會變成
@@ -63,7 +72,9 @@
                     <p class="text-center delete-modal-text"><span data-i18n="{{ deleteMessageKey or 'common.confirmDelete' }}">{{ deleteMessageZh or "確定要刪除" }}</span>{% if not deleteHideTarget %} <span{% if deleteTargetId %} id="{{ deleteTargetId }}"{% endif %}>{% if not deleteTargetId %}{{ deleteTargetName or "檔案名稱2.pdf" }}{% endif %}</span>{% endif %}</p>
                     {# 連帶後果那一行（見檔頭 `deleteNoteKey`）。紅字：它講的是**按下去會失去什麼**，
                          與上一行「確定要刪除 X」不是同一種訊息——上一行是在問，這一行是在警告。 #}
-                    {% if deleteNoteKey %}<p class="text-center text-red m-0" data-i18n="{{ deleteNoteKey }}">{{ deleteNoteZh }}</p>{% endif %}
+                    {% if deleteNoteKey and deleteNoteCountId %}<p class="text-center text-red m-0"><span data-i18n="{{ deleteNoteKey }}">{{ deleteNoteZh }}</span><span id="{{ deleteNoteCountId }}">{{ deleteNoteCount }}</span><span data-i18n="{{ deleteNoteSuffixKey }}">{{ deleteNoteSuffixZh }}</span></p>
+                    {% elif deleteNoteKey %}<p class="text-center text-red m-0" data-i18n="{{ deleteNoteKey }}">{{ deleteNoteZh }}</p>{% endif %}
+                    {% if deleteNoteExtraKey %}<p class="text-center text-red m-0 mt-8" data-i18n="{{ deleteNoteExtraKey }}">{{ deleteNoteExtraZh }}</p>{% endif %}
                 </div>
                 <div class="modals-footer">
                     <div class="button-row center">

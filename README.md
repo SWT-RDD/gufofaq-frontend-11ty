@@ -93,7 +93,7 @@ src/
 ├── 404.html                GitHub Pages 的 404 fallback
 ├── catalog.html            部署站台首頁＝頁面目錄（permalink → index.html；右上角有語言/深淺鈕，在 i18n 範圍內）
 └── pages/                  內頁：依 section 分資料夾，permalink 輸出扁平檔名到 dist/ 根
-    ├── dataImport/(7) dataset/(11) qaHistory/(2) qaRecord/(1) qaTest/(4) settings/(15)  ← 管理端，走 page-shell
+    ├── dataImport/(7) dataset/(12) qaHistory/(2) qaRecord/(1) qaTest/(4) settings/(15)  ← 管理端，走 page-shell
     ├── faq/(1)                                                                        ← 前台 FAQ，走 chatbot-shell
     ├── shared/(1)                                                                     ← 公開唯讀分享頁，走 public-shell
     └── components/(1)                                                                 ← 元件總覽（showcase），走 base
@@ -114,7 +114,7 @@ dist/                       build 輸出（勿手改）
 
 | layout | 自動提供 | 用它的頁面 |
 |---|---|---|
-| `layouts/page-shell/page-shell.html` | `<head>` + skip-link + `header`（導覽 + 語言/夜間）+ `<main id="main">`（含 h1）+ `footer` + `ui/faq-launcher`（右下角前台入口；`faqLauncherHidden: true` 的那一頁不畫——它自己就是目的地） | 管理端 40 頁；front matter 必填 `titleKey` / `pageHeading` |
+| `layouts/page-shell/page-shell.html` | `<head>` + skip-link + `header`（導覽 + 語言/夜間）+ `<main id="main">`（含 h1）+ `footer` + `ui/faq-launcher`（右下角前台入口；`faqLauncherHidden: true` 的那一頁不畫——它自己就是目的地） | 管理端 41 頁；front matter 必填 `titleKey` / `pageHeading` |
 | `layouts/chatbot-shell/chatbot-shell.html` | `<head>` + skip-link + `chatbot-header`（logo + 語言/夜間，無導覽）+ 滿版 `<main id="main">`（含 sr-only h1 `GufoFAQ`）+ `footer` | 前台 FAQ 聊天頁；front matter 必填 `bodyClass: chatbot-page`（版位靠它鎖 body 捲動） |
 | `layouts/public-shell/public-shell.html` | `<head>` + skip-link + `chatbot-header`（同 chatbot-shell，無導覽）+ 一般文件流 `<main class="main" id="main">` > `.wrap`（含 sr-only h1）+ `footer`。**無** Manager 導覽、**無** `ui/faq-launcher`（那是登入態才有）、**不**鎖 body 捲動 | 公開唯讀分享頁 `shared.html`；front matter 必填 `titleKey` / `pageHeading`，不設 `bodyClass` |
 | `layouts/base/base.html` | 只有 `<head>` + 空白外框 + script 清單 + `#toastContainer`（`popover="manual"`、`role="status" aria-live="polite"`，全站 toast 的唯一落點，見 GUIDELINE §5） | 登入頁、404、頁面目錄、元件總覽（各自在內容裡放唯一的 h1） |
@@ -182,7 +182,7 @@ dist/                       build 輸出（勿手改）
 | `components/config-copy-modal` | 設定檔複製窗（5-2 的 `.js-copy-config` 條件開窗）。`configCopyTargetName`（標題那顆資料槽的示範名）／`configCopySources`（來源下拉的選項，**必須排除目標本身**；未給＝元件內建的兩顆）／示範開關 `configCopyShowWarning`（目標為前台生效設定檔時的對外影響警告）／`configCopyShowError`（送出失敗的持久錯誤列）——兩顆都是 React 條件渲染的分支，元件庫頁 set true 演出來。 |
 | `components/reset-password-modal` | 重設密碼窗（5-5-1 的成員列，以及 `components/platform-tenants-panel` 的租戶列——後者扇出到平台那一族三份稿）。`resetToast`・`resetToastKey`・`resetToastType`（確認鈕的多結果 toast，**未給則整組不輸出 `data-toast`**）／`resetTenantRole`・`resetPlatformRole`（確認鈕的授權宣告，**與 toast 同一個交付單位**：5-5-1 那一份要租戶管理員、5-6-1 那一份要平台管理員）。資料槽 `#resetPasswordTargetEmail` 由業務 js 填。 |
 | `components/manage-tenant-modal` | 租戶管理窗（`<dialog>` 上掛 `data-platform-role="auditor"`＝整份 auditor 進得來，窗內動作各自再標 admin）。示範開關 `manageTenantShowUsageError`（取不到目前用量時的持久錯誤列）／`manageTenantFrozen`（這個租戶是不是凍結中，決定凍結區兩態）。 |
-| `components/qa-import-modal` | QA 集匯入窗（3-3）。示範開關 `qaImportShowParsing`（解析中）／`qaImportShowError`（讀取 Excel 欄位失敗）。內含 `ui/upload-box` 且**依賴它的預設值**——使用頁 include 前不得殘留 `upload*` 參數（GUIDELINE §6）。 |
+| `components/qa-import-modal` | QA 集匯入窗（3-3、3-3-1）。示範開關 `qaImportShowParsing`（解析中）／`qaImportShowError`（讀取 Excel 欄位失敗）。內含 `ui/upload-box` 且**依賴它的預設值**——使用頁 include 前不得殘留 `upload*` 參數（GUIDELINE §6）。 |
 | `ui/widget-shell` | 嵌入式小工具外殼（launcher ＋ 面板）。`widgetTitle`（面板標題＝租戶設定值，不翻）／`widgetDemoStatic`（true 加 `.demo-static`，把 fixed 浮層退回文流內，並讓 launcher 報 `aria-expanded="true"`、面板帶 `[data-open]`）。**無生產頁**：正式環境是嵌進客戶網站的 shadow root，本站唯一可見處是元件庫頁。 |
 | `ui/staged-ttl-note` | 暫存檔存活時間的常駐提示（「剛上傳的檔案先暫存在伺服器上：24 小時內沒有完成送出就會被清掉」）。**零參數**——每一個使用頁的字面與版位都逐字相同，差別只在「為什麼這一頁要講」，那一句留在各自的 include 處；落點的雙向判準在該元件檔頭。時數是資料槽 `.js-staged-ttl-hours`，不進譯文。 |
 | `ui/score-scale-note` | 分數尺說明（5-2 兩個門檻各一份）。`scaleNoteId`（**必填**，同頁唯一；門檻輸入框以 `aria-describedby` 指過來）／`scaleNoteText`（目前生效那把尺的 note）／`scaleNoteMixed`（混合檢索兩把尺並存的警語，不給＝不渲染）／`scaleNoteRecalibrated`（true＝演「尺變了要重新校準」那一態，不給＝不渲染；元件庫頁是它唯一可見處）／`scaleNoteUnavailable`（true＝重排序開著、可選的重排序模型清單這一刻取不到：「目前這把尺」那一行換成一句紅字，不給＝不渲染；元件庫頁是它唯一可見處）。 |
@@ -242,6 +242,7 @@ dist/                       build 輸出（勿手改）
 
 | 位置 | 為什麼有它 |
 |---|---|
+| `3-3-1_qaSetDetail` | 一個 QA 集自己的一頁，從 `3-3` 點名稱進來：問答內容（查詢、翻頁）、匯入檔案（下載、刪除單一檔）、改名、匯入問答。不與 `3-1-3` 共用——那一頁問「有哪些檔」，這一頁問「有哪些問答」；任務描述、提示詞與切塊設定對 QA 集沒有作用，不畫 |
 | `5-5-1_userManagement`、`5-6-1_platformTenants`、`5-6-1-2_platformIsoReviewPreview`、`5-6-1-3_platformIsoReviewResult`、`5-6-2_platformMcpServers` | （`5-6-2` MCP Server 註冊表為平台管理者專屬；管理端頁數見上面的 Layout 表，這裡不寫第二份）。`5-6-1` 那一族是**一個 React 路由（`/platform`）的三個 state 各一份稿**：ISO 季度審核精靈是 `idle`／`preview`／`result` 三態互斥的狀態機，照資料匯入精靈（`1-1-2`～`1-1-6`）的逐步一份稿正典拆開；精靈以外的區塊收在 `components/platform-tenants-panel`／`components/platform-disclaimer-panel` 兩份正本，三頁共用 |
 | `5-10_tagDimensions` | 這一頁定的是：標籤維度／受控詞彙／標註覆蓋率／檢索過濾旋鈕。「未標註」與「永不過期」兩個哨兵值、以及「哪些檔還缺這個維度」的盤點，都在這一頁定。旋鈕預設關閉，開啟是硬閘門而不是勾一下——判準是**結構**不是覆蓋率：覆蓋率是一份會過期的量測，而「這個檔連這一欄都沒有」是當下的結構事實。開啟的後果是**漏掉文件、而且漏得沒有聲音**，故頁面要逐檔指得出要重新匯入哪一個，並區分「匯入時還沒有這個維度」與「資料夾匯入沒有欄位槽」兩種處置 |
 | `2-2-4_regressionSuites`、`2-2-5_regressionRun` | 批次回歸 harness——案例集／案例（自帶斷言）＋一次執行的報表。四條路各有一個版位：整批跑（逐案例即時回報）、與另一輪比較、結果匯出 CSV、從問答紀錄一鍵建案例。比較有**五個**桶子不是三個：`not_compared`（只有一邊有結果）與 `judge_drift`（評審整批壞掉）的預設歸宿都是「無變化」＝假綠燈，故各自成塊、且排在「無變化」之前 |

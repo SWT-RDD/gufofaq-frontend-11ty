@@ -1,5 +1,7 @@
-{# QA 問答匯入 modal，取自 3-3_qaSetManagement 頁「匯入問答」鈕（.js-qa-import）：開窗需先選定
-     「匯入到哪個 QA 集」＝業務條件開窗，故該鈕保留 hook class、不掛 data-open-modal（GUIDELINE §5）。
+{# QA 問答匯入 modal，兩個入口都叫「匯入問答」、開的是同一顆窗：
+       3-3 清單列上（.js-qa-import）：要先選定「匯入到哪個 QA 集」＝業務條件開窗，故該鈕保留
+         hook class、不掛 data-open-modal（GUIDELINE §5）。
+       3-3-1 QA 集內容頁：目標就是那一頁的 QA 集 ⇒ 無條件開窗，掛 data-open-modal。
      QA 匯入騎現有 Excel 管道（把問題欄對到標題槽、答案欄對到內容槽）——UI 只需選問題欄、答案欄。
      **送出去的每一個參數逐顆交代**（§3-2：request 收得下的都要有落點，不做的寫理由；
      這裡不寫「幾個畫了、幾個沒畫」——那是推導值，補一顆就靜默過期，§3-2）：
@@ -31,11 +33,11 @@
      React 讀檔填入；此處示範 2 欄。
 
      ⚠️ **本元件依賴 upload-box 的全部預設值，這是使用頁的前置條件**（§2：set 是頁面全域，§6：
-     元件內 include 帶參數的子元件時要申明）。兩個使用頁的現況不是「從未 set」：
+     元件內 include 帶參數的子元件時要申明）。使用頁的現況不是「從未 set」：
      `pages/components/component.html` **有** set 過 `uploadErrorFiles`（第 17 節那顆 upload-box 示範，
      為了讓「不支援的副檔名」那一列看得見），靠的是它緊接著把兩顆（`uploadErrorFiles` 與 `uploadTooLargeFiles`）都重設回空的那兩行
      重設回空——沒有那一行，本元件裡的 upload-box 會在窗內長出一列別人的錯誤檔名。
-     `pages/dataset/3-3_qaSetManagement.html` 則是整頁沒有任何 `upload*` 的 set。
+     `pages/dataset/3-3_qaSetManagement.html` 與 `3-3-1_qaSetDetail.html` 則是整頁沒有任何 `upload*` 的 set。
 
      參數（示範開關；這幾態元件庫頁 set true 演出）：
        qaImportShowParsing＝上傳後解析中；
